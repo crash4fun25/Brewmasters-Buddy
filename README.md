@@ -7,6 +7,7 @@ Brewmaster's Buddy keeps track of how drunk you are and lets you know the moment
 ## Features
 
 - **Challenge aware** – only runs on characters doing the Path of the Brewmaster challenge. On any other character it stays hidden and silent.
+- **Force it on** – `/bb forceshow` makes the addon track on any character, even without the challenge (handy for testing, or for characters that have not learned the spell yet).
 - **Status indicator** – a small movable box showing your current drunk level: Sober, Tipsy, Drunk or Completely Smashed, colored from red to green. Anything below Completely Smashed is marked **NO XP**.
 - **Sobering alert** – when you drop out of Completely Smashed, a large pulsing warning appears in the middle of your screen and a sound plays.
 - **Smashed sound** – a sound plays when you reach Completely Smashed.
@@ -53,6 +54,7 @@ Use `/bb` or `/brewbuddy`.
 | `/bb` | Show your current level and the list of commands |
 | `/bb lock` | Lock or unlock the indicator so it can't be dragged |
 | `/bb show` / `/bb hide` | Show or hide the indicator |
+| `/bb forceshow` / `/bb forcehide` | Track even without Path of the Brewmaster, or go back to following the challenge |
 | `/bb reset` | Move the indicator back to its default position |
 | `/bb sound` | Turn alert sounds on or off |
 | `/bb combat` | Turn the combat warning on or off |
@@ -71,6 +73,8 @@ Use `/bb` or `/brewbuddy`.
 ## How it works
 
 OctoWoW adds each active challenge to your spellbook. Brewmaster's Buddy checks for the **Path of the Brewmaster** spell when you log in and whenever your spells change, and only turns on when it finds it.
+
+`/bb forceshow` overrides that check and keeps the addon running on this character whether or not the spell is known. It is remembered per character, so it stays on after a reload or logout; `/bb forcehide` turns the override off again.
 
 The game prints a system message whenever your drunk level changes ("You feel tipsy", "You feel completely smashed", "You feel sober again" and so on). Brewmaster's Buddy listens for those messages and updates your status.
 

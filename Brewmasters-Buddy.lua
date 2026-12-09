@@ -27,6 +27,7 @@ local DEFAULTS = {
   debug = false,
   point = nil,             -- saved frame position {point, relPoint, x, y}
   level = UNKNOWN,         -- last known level
+  forceShow = false,       -- track even when Path of the Brewmaster isn't known
 }
 
 -- Known alcoholic drinks and a rough strength guess (1 weak .. 3 strong).
@@ -650,20 +651,25 @@ local function HasChallenge()
   return false
 end
 
-local function UpdateActive()
+local function UpdateActive(quiet)
   if not db then return end
   local wasActive = active
-  active = HasChallenge()
+  local hasChallenge = HasChallenge()
+  active = hasChallenge or (db.forceShow == true)
   if active then
     if not db.hidden then frame:Show() end
     UpdateBooze()
-    if not wasActive and announced then
-      Print("Path of the Brewmaster detected. Tracking is on.")
+    if not wasActive and announced and not quiet then
+      if hasChallenge then
+        Print("Path of the Brewmaster detected. Tracking is on.")
+      else
+        Print("Tracking is on because of /bb forceshow, even without Path of the Brewmaster.")
+      end
     end
   else
     frame:Hide()
     warn:Hide()
-    if wasActive then
+    if wasActive and not quiet then
       Print("Path of the Brewmaster is no longer active. Tracking is off.")
     end
   end
@@ -821,6 +827,19 @@ SlashCmdList["BREWBUDDY"] = function(msg)
     db.hidden = nil; if active then frame:Show() end
   elseif cmd == "hide" then
     db.hidden = true; frame:Hide()
+  elseif cmd == "forceshow" or cmd == "forcehide" then
+    local on = (cmd == "forceshow")
+    db.forceShow = on
+    if on then
+      db.hidden = nil
+      Print("Forced tracking " .. OnOff(true) .. " - I will track even without Path of the Brewmaster.")
+      if level == UNKNOWN then
+        Print("Level is unknown until you drink something, or set it with /bb set <sober|tipsy|drunk|smashed>.")
+      end
+    else
+      Print("Forced tracking " .. OnOff(false) .. " - tracking follows Path of the Brewmaster again.")
+    end
+    UpdateActive(true)
   elseif cmd == "reset" then
     db.point = nil
     frame:ClearAllPoints()
@@ -887,10 +906,11 @@ SlashCmdList["BREWBUDDY"] = function(msg)
     if active then
       Print("Current: " .. LEVEL_NAME[level])
     else
-      Print("Path of the Brewmaster is not active on this character, so tracking is off.")
+      Print("Path of the Brewmaster is not active on this character, so tracking is off. Use /bb forceshow to track anyway.")
     end
     Print("/bb lock - lock/unlock the indicator")
     Print("/bb show | hide | reset - indicator visibility/position")
+    Print("/bb forceshow | forcehide - track even without the challenge (forced " .. OnOff(db.forceShow) .. ")")
     Print("/bb sound - toggle alert sounds (" .. OnOff(db.sound) .. ")")
     Print("/bb combat - toggle warning on entering combat unsmashed (" .. OnOff(db.combatWarn) .. ")")
     Print("/bb remind <sec> - repeat reminder while unsmashed (now " .. db.remind .. ", 0 = off)")
